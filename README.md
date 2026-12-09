@@ -1,4 +1,4 @@
-# Beyond the Surface — v0.1
+# Beyond the Surface — v0.1.1
 A private, local-first conversation card game. No backend, packages, API keys or accounts required.
 
 ## Run on your computer
@@ -21,3 +21,9 @@ Card library, favorites, settings and played history are saved in browser localS
 
 ## Source files
 `index.html` layout; `styles.css` design; `questions.js` original starter questions; `storage.js` persistence and backup validation; `app.js` interactions; `manifest.json`, icons and `sw.js` PWA assets. Bump cache version in `sw.js` on releases.
+
+## v0.1.1 — Local response journal
+- From Play or Library, select Save responses / Responses. Paste or type your own response and your partner’s response with their permission. Save either or both, and optionally mark the question played. One editable pair per card; no automatic access to iMessage or partner sync.
+- History includes Saved responses, independent of played status. Reset history keeps answers; deleting a card deletes its responses locally.
+- Responses stay in browser storage in plain text. Backups omit responses by default; opt in to include them as unencrypted JSON. Never upload personal backups to the public repository. Old v0.1 backups merge without removing responses. Included response fields merge by newest edit timestamp (including intentional clears), with ties keeping the local field. Labels are from the exporting device’s perspective; do not import a partner’s private backup as if it were your own.
+- Upgrade: export a v0.1 backup first. Replace the changed files (`index.html`, `app.js`, `storage.js`, `styles.css`, `sw.js`, `README.md`) in the same repository, commit, wait for Pages deployment, then reopen the existing home-screen app online. The storage key is unchanged. Do not uninstall or clear browser data. Avoid downgrading to v0.1 after entering answers, as it does not understand the added data.
