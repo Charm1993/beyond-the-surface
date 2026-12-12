@@ -16,3 +16,37 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav button{font-size:clamp(11p
 
 /* v0.2.4 hands-free scanner */
 .scan-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.scan-stats>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 5px;text-align:center}.scan-stats strong{display:block;font-size:24px;color:var(--rose);font-variant-numeric:tabular-nums}.scan-stats span{display:block;font-size:12px;overflow-wrap:anywhere}#autoStatus:empty{display:none}@media(max-width:420px){.scan-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Couples beta */
+nav{grid-template-columns:repeat(6,minmax(0,1fr))} .couple-card{border-top:1px solid var(--line);margin-top:14px;padding-top:12px} #coupleProgress{margin-top:12px} #coupleInviteCode{font-family:monospace;font-size:14px} @media(max-width:480px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{min-height:42px}}
+
+/* v0.3.2: shared gameplay uses the same card and deck styles as Text Mode. */
+#coupleAccount:has(#roundArea:not([hidden])){background:none;border:0;padding:0;margin:0;}
+#roundArea{margin:1rem 0;min-width:0} #roundArea details{margin:12px 0 16px} #roundArea .game-card{min-height:245px} #roundCount{font-size:12px} #roundCollections .filters{margin-bottom:0} #roundCollections label{margin:8px 0 0} #roundDecks .deck{min-width:0;overflow-wrap:anywhere} #roundDrawHint{margin:8px 0} #roundAnswer{font-size:16px;min-height:110px} #roundForm,#roundReveal{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0} #roundForm label{margin-top:0} #roundForm button{width:100%;margin-bottom:8px} #roundReveal .entry{background:#281e29;margin:10px 0} #roundReveal .entry strong{color:var(--rose)} #roundReveal button{margin:4px 4px 4px 0} #roundAckStatus{margin-top:6px} .round-answer{white-space:pre-wrap;overflow-wrap:anywhere} .round-checks{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0 10px} .round-chip{border:1px solid #775367;border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)} .round-chip.done{border-color:#678879;color:#b9e3c9;background:#32443d55} #roundCardStatus{border-top:1px solid #775367;padding-top:8px;margin-top:3px} #roundWait{min-height:20px} #roundProgressDetails{margin-top:22px} #coupleIdentity{overflow-wrap:anywhere;min-width:0;font-size:15px} #roundActive .controls button{min-width:0} #roundStatus:empty{display:none}
+.round-heart{position:relative;align-self:center;width:37px;height:37px;display:grid;place-items:center;color:var(--rose);isolation:isolate} .round-heart svg{display:block;width:100%;height:100%;overflow:visible;fill:transparent;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;transform-origin:center} .heart-ring{position:absolute;inset:0;border:1px solid var(--rose);border-radius:50%;opacity:0;pointer-events:none;z-index:-1}
+#roundCard[data-heart="waiting"] .round-heart svg{fill:#f3a6bd33;animation:bts-heart-pulse 1.65s ease-in-out infinite} #roundCard[data-heart="ready"] .round-heart svg{fill:var(--rose);animation:bts-heart-pop .8s cubic-bezier(.22,.9,.26,1) both} #roundCard[data-heart="ready"] .heart-ring{animation:bts-heart-ring .8s ease-out both} #roundCard[data-heart="settled"] .round-heart svg{fill:var(--rose)} .round-enter{animation:bts-round-reveal .5s ease-out both}
+@keyframes bts-heart-pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 transparent)}50%{transform:scale(1.17);filter:drop-shadow(0 0 7px #f3a6bd88)}}
+@keyframes bts-heart-pop{0%{transform:scale(.8)}36%{transform:scale(1.55);filter:drop-shadow(0 0 12px #f3a6bd99)}65%{transform:scale(.94)}83%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes bts-heart-ring{0%{opacity:.75;transform:scale(.7)}100%{opacity:0;transform:scale(2.25)}}
+@keyframes bts-round-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#roundCard .round-heart svg,#roundCard .heart-ring,.round-enter{animation:none!important;transition:none!important}}
+@media(max-width:420px){#roundArea .game-card{padding:23px 15px}#roundDecks .deck{padding:10px;gap:7px;font-size:14px}#roundArea .filters{grid-template-columns:1fr}#roundReveal button{width:100%;margin-right:0}#roundActive .controls button{font-size:13px}}
+
+/* v0.3.3 settings */
+nav{grid-template-columns:repeat(6,minmax(0,1fr)) 44px}nav .gear-tab{display:grid;place-items:center;padding:6px;color:var(--rose)}.gear-tab svg{width:23px;height:23px}#settings h3{margin:0 0 10px}#settingsAccount #coupleLogout{margin-top:16px}#settingsEmail,#couplePairNames{overflow-wrap:anywhere}#settings .scan-panel{margin:12px 0}#settings #roundProgressDetails{margin-top:16px}#settings #roundProgressDetails .scan-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.key-notice{border:1px solid #805267;background:#3a2836;border-radius:12px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--rose);font-size:14px}#settings #roundForget{margin-top:5px}#settings #profileStatus,#settings #keyVaultStatus{margin-top:8px}@media(max-width:480px){nav{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}nav .gear-tab{grid-column:4;grid-row:1/span 2}#settings .controls button{min-width:0;font-size:13px}}
+
+/* v0.3.9: touch targets, safe areas, and keyboard-friendly forms. */
+body{min-height:100vh;min-height:100dvh;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.shell{padding-top:max(20px,env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(28px,calc(env(safe-area-inset-bottom) + 12px));min-width:0}
+.mobile-connection{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);padding:10px 12px;margin-bottom:12px;font-size:14px;overflow-wrap:anywhere}
+#mobileSetup p{overflow-wrap:anywhere}#mobileSetup button{margin:4px 0}#mobileUpdate{color:var(--rose)}
+@media(max-width:600px){
+ .shell{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ header{padding:8px 0 18px}nav{margin-bottom:16px}nav button{min-height:44px}button,.entry button,.small{min-height:44px}
+ input:not([type=checkbox]),select,textarea,#roundAnswer{font-size:16px;min-height:44px}
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr))}.controls>*{min-width:0;overflow-wrap:anywhere}
+ .deck{min-width:0;overflow-wrap:anywhere} .game-card{padding:22px 12px;min-height:220px}
+ #responseDialog,#backupPassDialog,#backupExportDialog{width:min(calc(100% - 24px),620px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:16px;overscroll-behavior:contain;overflow:auto}
+ #responseDialog textarea,#roundAnswer{scroll-margin-bottom:24px} .section-head{min-width:0;flex-wrap:wrap}
+}
+@media(max-width:340px){nav{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}nav .gear-tab{grid-column:3;grid-row:1/span 3}.filters{grid-template-columns:1fr}.decks{grid-template-columns:1fr}}
+@media(pointer:coarse){button{touch-action:manipulation}}

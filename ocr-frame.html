@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bCZhgfSqNvPPwDhjkrQUzinh/T+R06SrmfNwz+QuqjM=' blob: 'wasm-unsafe-eval'; worker-src blob:; child-src blob:; connect-src blob: data:; img-src blob: data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer"><title>Isolated card OCR</title></head><body><script>(() => {
+'use strict';
+if(parent===window||window.origin!=='null')return;
+let attached=false, engine=null, current=false;
+const maxImage=25*1024*1024, psmSet=new Set([3,6,7,11,13]);
+function buffer(x,max){return x instanceof ArrayBuffer&&x.byteLength>0&&x.byteLength<=max;}
+window.addEventListener('message', function connect(e){
+ if(attached||e.source!==parent||e.origin!==new URL(location.href).origin||e.data?.type!=='bts-ocr-connect'||e.ports.length!==1)return;
+ attached=true;window.removeEventListener('message',connect);
+ const port=e.ports[0], urls=[];
+ const send=data=>port.postMessage(data);
+ const makeURL=(parts,type='application/javascript')=>{const u=URL.createObjectURL(new Blob(parts,{type}));urls.push(u);return u;};
+ function cleanup(){for(const u of urls.splice(0))URL.revokeObjectURL(u);}
+ async function initialize(a){
+  if(engine||!a||!buffer(a.library,2000000)||!buffer(a.worker,3000000)||!buffer(a.core,8000000)||!buffer(a.language,8000000))throw Error('Invalid OCR assets');
+  const lib=makeURL([a.library]), core=makeURL([a.core]), worker=makeURL([a.worker]), lang=makeURL([a.language],'application/gzip');
+  await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=lib;s.onload=resolve;s.onerror=()=>reject(Error('OCR library could not start'));document.head.append(s);});
+  if(typeof globalThis.Tesseract?.createWorker!=='function')throw Error('OCR library unavailable');
+  // Preload the bundled WASM core into this opaque-origin worker before the Tesseract worker starts.
+  // v5.1.1's initialization mishandles language-data objects. Map its fixed English
+  // request to the in-memory model instead; all other HTTP(S) requests remain forbidden.
+  const model='https://bts-ocr.invalid/model';
+  const wrapper=makeURL([`const originalFetch=self.fetch.bind(self);self.fetch=(input,opts)=>{const u=typeof input==='string'?input:input.url;if(u===${JSON.stringify(model+'/eng.traineddata.gz')})return originalFetch(${JSON.stringify(lang)},opts);if(typeof u==='string'&&(u.startsWith('blob:')||u.startsWith('data:')))return originalFetch(input,opts);return Promise.reject(new Error('OCR network disabled'));};\nimportScripts(${JSON.stringify(core)},${JSON.stringify(worker)});`]);
+  engine=await Tesseract.createWorker('eng',1,{
+   workerPath:wrapper,workerBlobURL:false,corePath:core,langPath:model,cacheMethod:'none',
+   logger:m=>send({type:'progress',status:String(m.status||'').slice(0,80),progress:Number.isFinite(m.progress)?Math.max(0,Math.min(1,m.progress)):0}),
+   errorHandler:()=>send({type:'engine-error'})
+  });
+ }
+ port.onmessage=async ev=>{
+  const m=ev.data;
+  if(!m||!Number.isSafeInteger(m.id)||current)return;
+  current=true;
+  try{
+   if(m.type==='init'){await initialize(m.assets);send({type:'result',id:m.id});}
+   else if(m.type==='read'&&engine&&psmSet.has(m.psm)&&buffer(m.image,maxImage)){
+    await engine.setParameters({tessedit_pageseg_mode:String(m.psm)});
+    const {data}=await engine.recognize(new Blob([m.image],{type:'image/png'}),{},{text:true,blocks:false,hocr:false,tsv:false});
+    send({type:'result',id:m.id,text:String(data.text||'').slice(0,16000),confidence:Number.isFinite(data.confidence)?Math.max(0,Math.min(100,data.confidence)):0});
+   }else throw Error('Invalid OCR request');
+  }catch(_){send({type:'error',id:m.id});}
+  finally{current=false;}
+ };
+ port.start();send({type:'ready'});
+ window.addEventListener('pagehide',()=>{try{engine?.terminate();}catch{}cleanup();port.close();},{once:true});
+});
+})();</script></body></html>
